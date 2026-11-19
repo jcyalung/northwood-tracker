@@ -133,12 +133,11 @@ export function NewStudentDialog({
               />
             )}
           </Field>
-          <Field label="Parent Email">
+          <Field label="Parent Email (optional)">
             {(id) => (
               <input
                 id={id}
                 type="email"
-                required
                 autoComplete="off"
                 value={form.parent_email}
                 onChange={(e) => set("parent_email", e.target.value)}
@@ -146,12 +145,11 @@ export function NewStudentDialog({
               />
             )}
           </Field>
-          <Field label="Birthday">
+          <Field label="Birthday (optional)">
             {(id) => (
               <input
                 id={id}
                 type="date"
-                required
                 value={form.birthday}
                 onChange={(e) => set("birthday", e.target.value)}
                 className={INPUT}

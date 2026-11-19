@@ -59,16 +59,22 @@ async function insertStudent(
 
   const first_name = input.first_name?.trim();
   const last_name = input.last_name?.trim();
-  const parent_email = input.parent_email?.trim().toLowerCase();
+  // Parent email and birthday are optional (null until known), but must be
+  // valid when given.
+  const parent_email = input.parent_email?.trim().toLowerCase() || null;
   if (!first_name || !last_name) {
     return { ok: false, error: "First and last name are required." };
   }
-  if (!parent_email || !EMAIL.test(parent_email)) {
+  if (parent_email && !EMAIL.test(parent_email)) {
     return { ok: false, error: "Enter a valid parent email." };
   }
 
-  const birthday = toSchemaDate(input.birthday);
-  if (!birthday) return { ok: false, error: "Enter a valid birthday." };
+  const birthday = input.birthday?.trim()
+    ? toSchemaDate(input.birthday.trim())
+    : null;
+  if (input.birthday?.trim() && !birthday) {
+    return { ok: false, error: "Enter a valid birthday." };
+  }
 
   const belt = await validBelt(input);
   if ("error" in belt) return { ok: false, error: belt.error };
@@ -93,7 +99,9 @@ async function insertStudent(
   if (duplicate) {
     return {
       ok: false,
-      error: `${first_name} ${last_name} with that birthday already exists.`,
+      error: birthday
+        ? `${first_name} ${last_name} with that birthday already exists.`
+        : `${first_name} ${last_name} (no birthday) already exists. Add their birthday if this is a different student.`,
     };
   }
 
