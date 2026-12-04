@@ -215,7 +215,7 @@ function copyToRemote() {
   );
   if (result.error?.code === "ENOENT") {
     throw new Error(
-      "rclone isn't installed, so the backup wasn't copied to Google Drive (sudo apt install rclone)",
+      "rclone isn't installed, so the backup wasn't copied to Google Drive (see docs/backups.md, or docs/windows.md on Windows)",
     );
   }
   if (result.status !== 0) {

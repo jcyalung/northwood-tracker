@@ -38,7 +38,8 @@ stars they earn and spend.
 | [User guide](docs/user-guide.md) | Signing in and using every page (senseis and the manager) |
 | [Running the Raspberry Pi](docs/raspberry-pi.md) | What runs on the Pi, startup, daily jobs, deploying changes, logs, safe shutdown, troubleshooting |
 | [Backups](docs/backups.md) | Attendance (nightly) and database (weekly) backups to `data-backup/` and Google Drive, and restoring |
-| [Deploying on another computer](docs/deploying-elsewhere.md) | Running it on Linux or Windows, and moving the data |
+| [Deploying on another computer](docs/deploying-elsewhere.md) | Running it on another Linux machine, and moving the data |
+| [Running on Windows 11](docs/windows.md) | Full Windows setup: services, port 80, daily jobs, Google Drive, moving the data, troubleshooting |
 
 ## Technologies
 

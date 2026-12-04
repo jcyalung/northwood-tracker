@@ -160,85 +160,10 @@ Deploying updates afterwards is the same as on the Pi:
 
 ## Windows
 
-### 1. Install the tools
-
-- **Docker Desktop** (https://www.docker.com/products/docker-desktop). In
-  its settings, turn on *Start Docker Desktop when you sign in*.
-- **Node.js LTS** (https://nodejs.org, the Windows installer).
-- **Git for Windows** (https://git-scm.com).
-
-### 2. Get the code and start MongoDB
-
-In PowerShell:
-
-```powershell
-git clone https://github.com/jcyalung/northwood-tracker.git
-cd northwood-tracker
-notepad .env      # add MONGO_ROOT_USERNAME=... and MONGO_ROOT_PASSWORD=...
-docker compose up -d
-```
-
-The container restarts whenever Docker Desktop starts.
-
-### 3. Configure, install and build
-
-```powershell
-cd northwood-tracker
-copy .env.example .env
-notepad .env      # fill in MONGODB_CONN, AUTH_SECRET, emails, STARS_PASSWORD
-npm ci
-npm run build
-npm start         # http://localhost:3000
-```
-
-### 4. Keep it running and start it at boot
-
-Pick one:
-
-- **NSSM** (https://nssm.cc) turns it into a Windows service:
-  ```powershell
-  nssm install Northwood "C:\Program Files\nodejs\npm.cmd" start
-  nssm set Northwood AppDirectory C:\path\to\northwood-tracker\northwood-tracker
-  nssm set Northwood AppEnvironmentExtra NODE_ENV=production
-  nssm start Northwood
-  ```
-  It restarts the app if it stops. Make sure Docker Desktop has started
-  before the app needs the database (the app retries on each page load).
-- **Task Scheduler**: create a task that runs at startup, *Run whether user
-  is logged on or not*, action `npm.cmd` with arguments `start` and *Start
-  in* set to the `northwood-tracker\northwood-tracker` folder.
-
-### 5. Let other devices reach it
-
-Other devices use `http://<the PC's IP>:3000`. Allow the port through Windows
-Defender Firewall (PowerShell as administrator):
-
-```powershell
-New-NetFirewallRule -DisplayName "Northwood Tracker" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
-```
-
-Set the center's network to *Private* in Windows network settings. To use
-port 80 (no `:3000` in the address), put a reverse proxy in front, such as
-nginx for Windows or Caddy, using the same settings as the Pi's nginx site
-(buffering off).
-
-### 6. Daily jobs with Task Scheduler
-
-Windows has no systemd timers; create two scheduled tasks instead:
-
-| Task | When | Program | Arguments | Start in |
-|---|---|---|---|---|
-| Northwood Save Day | Daily 7:00 PM | `node` | `--env-file=.env scripts\save-day.mjs` | `...\northwood-tracker\northwood-tracker` |
-| Northwood Backup | Daily 7:30 PM | `node` | `--env-file=.env scripts\backup.mjs` | `...\northwood-tracker\northwood-tracker` |
-| Northwood Database Backup | Weekly, Sunday 7:45 PM | `node` | `--env-file=.env scripts\backup.mjs --database` | `...\northwood-tracker\northwood-tracker` |
-
-On each task tick *Run task as soon as possible after a scheduled start is
-missed* (the same catch-up as the Pi's timers). Set the PC's time zone to
-Pacific, or adjust the times. For Google Drive, install rclone for Windows
-and run `rclone config` as in [Backups](backups.md#google-drive).
-
-Deploying updates: stop the service or task, run `npm ci` and
-`npm run build`, then start it again.
+See **[Running on Windows 11](windows.md)** for the full setup: MongoDB and
+the app as Windows services (they start at boot without anyone signing in),
+port 80, the firewall, the daily jobs in Task Scheduler, Google Drive
+backups, moving the data, and troubleshooting.
 
 ---
 
@@ -262,9 +187,9 @@ docker exec -i mongodb mongorestore -u <MONGO_ROOT_USERNAME> -p <MONGO_ROOT_PASS
   --authenticationDatabase admin --archive --gzip < northwood.archive.gz
 ```
 
-(On Windows, run these in Git Bash, or use PowerShell with
-`cmd /c "docker exec ... > northwood.archive.gz"` so the file isn't
-re-encoded.) Delete the archive afterwards; it contains student data and
+(For restoring on Windows, see
+[Running on Windows 11 → Move the data](windows.md#10-move-the-data-from-the-pi).)
+Delete the archive afterwards; it contains student data and
 password hashes.
 
 ### Option B: from a backup or export
